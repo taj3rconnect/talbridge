@@ -11,6 +11,10 @@
     <meta name="description" content="One API for every ATS. TalBridge normalizes candidates, jobs, and applications from 100+ systems into one unified REST API." />
   </head>
   <body>
+    <script>
+      // Prevent FOUC: apply dark class before React renders
+      (function(){var t=localStorage.getItem('tb_theme');var d=t?t==='dark':window.matchMedia('(prefers-color-scheme:dark)').matches;if(d)document.documentElement.classList.add('dark')})();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

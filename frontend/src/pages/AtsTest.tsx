@@ -1,8 +1,11 @@
 import { useState, useCallback, useEffect } from 'react';
 import {
   Search, Loader2, User, Mail, Phone, MapPin, Briefcase,
-  ChevronRight, AlertCircle, Wifi, Globe, CheckCircle2,
+  ChevronRight, ChevronLeft, AlertCircle, Wifi, Globe, CheckCircle2,
   Building2, Clock, X, FileText, ArrowLeft, Key,
+  Play, Download, Share2, ExternalLink, Plus, Code2,
+  Zap, Shield, Activity, Bell, Settings, MoreVertical,
+  Filter, ListFilter, History, CircleCheck, List,
 } from 'lucide-react';
 
 /* ─── Types ────────────────────────────────────────────── */
@@ -10,6 +13,7 @@ import {
 interface AtsProvider {
   id: string;
   name: string;
+  icon: string;
   modes: ('api' | 'browser')[];
   connectionId: string | null;
   browserConnectionId?: string | null;
@@ -19,21 +23,46 @@ interface AtsProvider {
 /* ─── Data ─────────────────────────────────────────────── */
 
 const ATS_LIST: AtsProvider[] = [
-  { id: 'jobdiva', name: 'JobDiva', modes: ['api', 'browser'], connectionId: '5c862436-9621-496c-a6dd-48e38a00382c', browserConnectionId: 'ee528c50-1ef0-4b9c-a8de-23015e35d876', status: 'live' },
-  { id: 'ceipal', name: 'Ceipal', modes: ['api', 'browser'], connectionId: null, status: 'coming-soon' },
-  { id: 'bullhorn', name: 'Bullhorn', modes: ['api'], connectionId: null, status: 'coming-soon' },
-  { id: 'greenhouse', name: 'Greenhouse', modes: ['api'], connectionId: null, status: 'coming-soon' },
-  { id: 'lever', name: 'Lever', modes: ['api'], connectionId: null, status: 'coming-soon' },
-  { id: 'icims', name: 'iCIMS', modes: ['api'], connectionId: null, status: 'coming-soon' },
-  { id: 'smartrecruiters', name: 'SmartRecruiters', modes: ['api'], connectionId: null, status: 'coming-soon' },
-  { id: 'jazzhw', name: 'JazzHR', modes: ['api'], connectionId: null, status: 'coming-soon' },
-  { id: 'workday', name: 'Workday', modes: ['api', 'browser'], connectionId: null, status: 'coming-soon' },
-  { id: 'bamboohr', name: 'BambooHR', modes: ['api'], connectionId: null, status: 'coming-soon' },
+  { id: 'jobdiva', name: 'JobDiva', icon: 'JD', modes: ['api', 'browser'], connectionId: '5c862436-9621-496c-a6dd-48e38a00382c', browserConnectionId: 'ee528c50-1ef0-4b9c-a8de-23015e35d876', status: 'live' },
+  { id: 'ceipal', name: 'Ceipal', icon: 'CE', modes: ['api', 'browser'], connectionId: null, status: 'coming-soon' },
+  { id: 'bullhorn', name: 'Bullhorn', icon: 'BH', modes: ['api'], connectionId: null, status: 'coming-soon' },
+  { id: 'greenhouse', name: 'Greenhouse', icon: 'GH', modes: ['api'], connectionId: null, status: 'coming-soon' },
+  { id: 'lever', name: 'Lever', icon: 'LV', modes: ['api'], connectionId: null, status: 'coming-soon' },
+  { id: 'icims', name: 'iCIMS', icon: 'IC', modes: ['api'], connectionId: null, status: 'coming-soon' },
+  { id: 'smartrecruiters', name: 'SmartRecruiters', icon: 'SR', modes: ['api'], connectionId: null, status: 'coming-soon' },
+  { id: 'jazzhw', name: 'JazzHR', icon: 'JZ', modes: ['api'], connectionId: null, status: 'coming-soon' },
+  { id: 'workday', name: 'Workday', icon: 'WD', modes: ['api', 'browser'], connectionId: null, status: 'coming-soon' },
+  { id: 'bamboohr', name: 'BambooHR', icon: 'BB', modes: ['api'], connectionId: null, status: 'coming-soon' },
 ];
 
 const BASE_URL = import.meta.env.VITE_API_URL || '';
 
-/* ─── Profile Detail Panel ─────────────────────────────── */
+/* ─── M3 Color System ──────────────────────────────────── */
+
+const C = {
+  primary: '#005dac',
+  primaryContainer: '#1976d2',
+  onPrimary: '#ffffff',
+  surface: '#f8f9fa',
+  surfaceDim: '#d9dadb',
+  surfaceContainerLowest: '#ffffff',
+  surfaceContainerLow: '#f3f4f5',
+  surfaceContainer: '#edeeef',
+  surfaceContainerHigh: '#e7e8e9',
+  onSurface: '#191c1d',
+  onSurfaceVariant: '#414752',
+  outline: '#717783',
+  outlineVariant: '#c1c6d4',
+  sidebar: '#2e3132',
+  sidebarText: '#9aa0a6',
+  sidebarActive: '#42a5f5',
+  secondaryContainer: '#dbe2f9',
+  onSecondaryContainer: '#5c6477',
+  error: '#ba1a1a',
+  success: '#10b981',
+};
+
+/* ─── Profile Detail Drawer ───────────────────────────── */
 
 function ProfilePanel({
   candidateId,
@@ -50,276 +79,340 @@ function ProfilePanel({
   const [loadingResume, setLoadingResume] = useState(true);
   const [profileError, setProfileError] = useState<string | null>(null);
   const [resumeError, setResumeError] = useState<string | null>(null);
+  const [rawOpen, setRawOpen] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
-
-    // Fetch full profile
     setLoadingProfile(true);
     setProfileError(null);
     fetch(`${BASE_URL}/ats/candidates/${candidateId}?connection_id=${connectionId}`)
       .then(r => r.json())
-      .then(json => {
-        if (!cancelled) {
-          setProfile(json.data);
-          setLoadingProfile(false);
-        }
-      })
-      .catch(err => {
-        if (!cancelled) {
-          setProfileError(err.message);
-          setLoadingProfile(false);
-        }
-      });
+      .then(json => { if (!cancelled) { setProfile(json.data); setLoadingProfile(false); } })
+      .catch(err => { if (!cancelled) { setProfileError(err.message); setLoadingProfile(false); } });
 
-    // Fetch resume
     setLoadingResume(true);
     setResumeError(null);
     fetch(`${BASE_URL}/ats/candidates/${candidateId}/resume?connection_id=${connectionId}`)
       .then(r => { if (!r.ok) throw new Error(`${r.status}`); return r.json(); })
-      .then(json => {
-        if (!cancelled) {
-          setResume(json.data || null);
-          setLoadingResume(false);
-        }
-      })
-      .catch(err => {
-        if (!cancelled) {
-          setResumeError(err.message);
-          setLoadingResume(false);
-        }
-      });
+      .then(json => { if (!cancelled) { setResume(json.data || null); setLoadingResume(false); } })
+      .catch(err => { if (!cancelled) { setResumeError(err.message); setLoadingResume(false); } });
 
     return () => { cancelled = true; };
   }, [candidateId, connectionId]);
 
   const p = profile;
-  const rd = p?.remote_data || {};
+
+  const countryFlag = (country?: string): string => {
+    if (!country) return '';
+    const c = country.trim().toUpperCase();
+    const map: Record<string, string> = {
+      US: '\u{1F1FA}\u{1F1F8}', USA: '\u{1F1FA}\u{1F1F8}', 'UNITED STATES': '\u{1F1FA}\u{1F1F8}',
+      IN: '\u{1F1EE}\u{1F1F3}', IND: '\u{1F1EE}\u{1F1F3}', INDIA: '\u{1F1EE}\u{1F1F3}',
+      GB: '\u{1F1EC}\u{1F1E7}', UK: '\u{1F1EC}\u{1F1E7}', 'UNITED KINGDOM': '\u{1F1EC}\u{1F1E7}',
+      CA: '\u{1F1E8}\u{1F1E6}', CANADA: '\u{1F1E8}\u{1F1E6}',
+      AU: '\u{1F1E6}\u{1F1FA}', AUSTRALIA: '\u{1F1E6}\u{1F1FA}',
+      DE: '\u{1F1E9}\u{1F1EA}', GERMANY: '\u{1F1E9}\u{1F1EA}',
+    };
+    return map[c] || '\u{1F310}';
+  };
+
+  const linkedInUrl = (() => {
+    const urls: any[] = p?.urls || p?.remote_data?.urls || [];
+    const found = urls.find((u: any) =>
+      typeof u === 'string' ? u.includes('linkedin') : u?.value?.includes('linkedin') || u?.url?.includes('linkedin'),
+    );
+    if (found) return typeof found === 'string' ? found : found.value || found.url;
+    return null;
+  })();
 
   return (
     <div className="fixed inset-0 z-50 flex">
-      {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/40 animate-overlay-in" onClick={onClose} />
+      {/* Overlay backdrop */}
+      <div
+        className="absolute inset-0 backdrop-blur-sm"
+        onClick={onClose}
+        style={{ background: `${C.onSurface}40`, animation: 'fadeInOverlay 0.2s ease' }}
+      />
 
       {/* Drawer */}
       <div
-        className="absolute right-0 top-0 w-full max-w-[680px] h-full overflow-y-auto animate-drawer-in shadow-2xl"
-        style={{ background: 'var(--bg-primary)', borderLeft: '1px solid var(--border-primary)' }}
+        className="absolute right-0 top-0 w-full max-w-[500px] h-full shadow-2xl flex flex-col"
+        style={{ background: C.surfaceContainerLowest, animation: 'slideInRight 0.3s ease' }}
       >
         {/* Header */}
         <div
-          className="sticky top-0 z-10 flex items-center justify-between px-6 py-4 border-b"
-          style={{ background: 'var(--bg-primary)', borderColor: 'var(--border-primary)' }}
+          className="flex items-center justify-between px-6 py-4 shrink-0"
+          style={{ borderBottom: `1px solid ${C.outlineVariant}`, background: C.surface }}
         >
+          <div className="flex items-center gap-3">
+            <div
+              className="w-9 h-9 rounded-full flex items-center justify-center"
+              style={{ background: `${C.primary}12` }}
+            >
+              <User className="w-[18px] h-[18px]" style={{ color: C.primary }} />
+            </div>
+            <h2
+              className="text-[15px] font-extrabold tracking-tight"
+              style={{ color: C.onSurface, fontFamily: "'Manrope', sans-serif" }}
+            >
+              Candidate Details
+            </h2>
+          </div>
           <button
             onClick={onClose}
-            className="flex items-center gap-2 text-sm font-medium transition-colors hover:opacity-70"
-            style={{ color: 'var(--text-secondary)' }}
+            className="w-9 h-9 rounded-full flex items-center justify-center transition-colors hover:bg-black/5"
+            style={{ border: `1px solid ${C.outlineVariant}` }}
           >
-            <ArrowLeft className="w-4 h-4" /> Back to results
-          </button>
-          <button
-            onClick={onClose}
-            className="w-8 h-8 rounded-lg flex items-center justify-center transition-colors hover:bg-black/5"
-          >
-            <X className="w-4 h-4" style={{ color: 'var(--text-tertiary)' }} />
+            <X className="w-4 h-4" style={{ color: C.outline }} />
           </button>
         </div>
 
         {loadingProfile ? (
-          <div className="flex items-center justify-center py-20">
-            <Loader2 className="w-6 h-6 animate-spin" style={{ color: '#3B82F6' }} />
-            <span className="ml-3 text-sm" style={{ color: 'var(--text-secondary)' }}>Loading profile...</span>
+          <div className="flex-1 flex items-center justify-center">
+            <Loader2 className="w-6 h-6 animate-spin" style={{ color: C.primary }} />
           </div>
         ) : profileError ? (
           <div className="p-6">
-            <div className="flex items-start gap-3 p-4 rounded-xl border" style={{ background: 'rgba(248,113,113,0.06)', borderColor: 'rgba(248,113,113,0.15)' }}>
-              <AlertCircle className="w-5 h-5 shrink-0" style={{ color: '#F87171' }} />
-              <p className="text-sm" style={{ color: '#F87171' }}>{profileError}</p>
+            <div className="flex items-start gap-3 p-4 rounded-xl" style={{ background: '#ffdad6' }}>
+              <AlertCircle className="w-5 h-5 shrink-0" style={{ color: C.error }} />
+              <p className="text-sm" style={{ color: C.error }}>{profileError}</p>
             </div>
           </div>
         ) : p && (
-          <div className="p-6 space-y-6">
-            {/* Name & title */}
-            <div className="flex items-start gap-4">
-              <div
-                className="w-14 h-14 rounded-xl flex items-center justify-center text-lg font-bold shrink-0"
-                style={{ background: 'rgba(59,130,246,0.1)', color: '#3B82F6' }}
-              >
-                {(p.first_name?.[0] || '').toUpperCase()}{(p.last_name?.[0] || '').toUpperCase()}
-              </div>
-              <div>
-                <h2 className="text-xl font-bold" style={{ color: 'var(--text-primary)' }}>
-                  {p.first_name} {p.last_name}
-                </h2>
-                {p.current_title && (
-                  <p className="text-sm mt-0.5" style={{ color: 'var(--text-secondary)' }}>{p.current_title}</p>
-                )}
-                {p.current_company && (
-                  <p className="text-sm" style={{ color: 'var(--text-tertiary)' }}>{p.current_company}</p>
-                )}
-                <div className="flex items-center gap-2 mt-1">
-                  <span className="text-[11px] font-mono px-2 py-0.5 rounded" style={{ background: 'var(--bg-secondary)', color: 'var(--text-tertiary)' }}>
-                    ID: {p.remote_id}
-                  </span>
-                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded" style={{ background: 'rgba(59,130,246,0.1)', color: '#3B82F6' }}>
-                    {p.provider}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Contact info grid */}
-            <div className="grid grid-cols-2 gap-4">
-              <Section title="Contact">
-                {(p.email_addresses || []).map((e: any, i: number) => (
-                  <InfoRow key={i} icon={Mail} value={e.value} label={e.type} />
-                ))}
-                {(p.phone_numbers || []).map((ph: any, i: number) => (
-                  <InfoRow key={i} icon={Phone} value={ph.value} label={ph.type} />
-                ))}
-              </Section>
-
-              <Section title="Location">
-                {(p.address?.street || p.address?.city) && (
-                  <InfoRow
-                    icon={MapPin}
-                    value={[p.address?.street, p.address?.city, p.address?.state, p.address?.postal_code, p.address?.country].filter(Boolean).join(', ')}
-                  />
-                )}
-                {p.status && <InfoRow icon={CheckCircle2} value={p.status} label="Status" />}
-              </Section>
-            </div>
-
-            {/* Skills */}
-            {p.skills?.length > 0 && (
-              <Section title="Skills">
-                <div className="flex flex-wrap gap-1.5">
-                  {p.skills.map((s: string, i: number) => (
-                    <span
-                      key={i}
-                      className="px-2.5 py-1 rounded-md text-[12px] font-medium"
-                      style={{ background: 'var(--bg-secondary)', color: 'var(--text-secondary)', border: '1px solid var(--border-primary)' }}
-                    >
-                      {s}
-                    </span>
-                  ))}
-                </div>
-              </Section>
-            )}
-
-            {/* Additional fields from remote_data */}
-            {rd && Object.keys(rd).length > 0 && (
-              <Section title="Additional Fields">
-                <div className="grid grid-cols-2 gap-x-4 gap-y-2">
-                  {Object.entries(rd)
-                    .filter(([k, v]) => v && typeof v !== 'object' && !['id', 'ID', 'CANDIDATEID'].includes(k))
-                    .slice(0, 20)
-                    .map(([key, val]) => (
-                      <div key={key} className="text-[12px]">
-                        <span className="font-medium" style={{ color: 'var(--text-tertiary)' }}>{key}: </span>
-                        <span style={{ color: 'var(--text-secondary)' }}>{String(val)}</span>
-                      </div>
-                    ))
-                  }
-                </div>
-              </Section>
-            )}
-
-            {/* Resume section */}
-            <div>
-              <div className="flex items-center gap-2 mb-3">
-                <FileText className="w-4 h-4" style={{ color: '#3B82F6' }} />
-                <h3 className="text-[12px] font-bold uppercase tracking-wider" style={{ color: 'var(--text-tertiary)' }}>
-                  Resume
-                </h3>
-              </div>
-
-              {loadingResume ? (
-                <div className="flex items-center gap-2 py-6 justify-center rounded-xl border" style={{ borderColor: 'var(--border-primary)', background: 'var(--bg-secondary)' }}>
-                  <Loader2 className="w-4 h-4 animate-spin" style={{ color: '#3B82F6' }} />
-                  <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>Loading resume...</span>
-                </div>
-              ) : resumeError ? (
-                <div className="p-4 rounded-xl border text-sm" style={{ borderColor: 'rgba(248,113,113,0.15)', color: 'var(--text-secondary)' }}>
-                  Resume not available: {resumeError}
-                </div>
-              ) : resume?.latest?.text ? (
-                <div className="rounded-xl border overflow-hidden" style={{ borderColor: 'var(--border-primary)' }}>
-                  <div className="flex items-center justify-between px-4 py-2.5 border-b" style={{ background: 'var(--bg-secondary)', borderColor: 'var(--border-primary)' }}>
-                    <div className="flex items-center gap-2">
-                      <FileText className="w-3.5 h-3.5" style={{ color: '#3B82F6' }} />
-                      <span className="text-[13px] font-semibold" style={{ color: 'var(--text-primary)' }}>
-                        {resume.latest.filename || 'Resume'}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      {resume.latest.updated_at && (
-                        <span className="text-[11px]" style={{ color: 'var(--text-tertiary)' }}>
-                          Updated: {new Date(resume.latest.updated_at).toLocaleDateString()}
-                        </span>
-                      )}
-                      {resume.resumes?.length > 1 && (
-                        <span className="text-[11px] px-2 py-0.5 rounded" style={{ background: 'rgba(59,130,246,0.1)', color: '#3B82F6' }}>
-                          {resume.resumes.length} versions
-                        </span>
-                      )}
-                    </div>
-                  </div>
+          <>
+            <div className="flex-1 overflow-y-auto">
+              {/* Profile Section */}
+              <div className="px-6 pt-8 pb-6 text-center">
+                {/* Avatar with green status dot */}
+                <div className="relative inline-block mx-auto mb-5">
                   <div
-                    className="px-5 py-5 text-[13px] leading-[1.7] whitespace-pre-wrap max-h-[600px] overflow-y-auto"
-                    style={{ background: 'var(--bg-elevated)', color: 'var(--text-secondary)' }}
+                    className="w-24 h-24 rounded-full flex items-center justify-center text-2xl font-bold select-none"
+                    style={{ background: `${C.primary}15`, color: C.primary }}
                   >
-                    {resume.latest.text}
+                    {(p.first_name?.[0] || '').toUpperCase()}{(p.last_name?.[0] || '').toUpperCase()}
                   </div>
+                  <span
+                    className="absolute bottom-1 right-1 w-4 h-4 rounded-full"
+                    style={{
+                      background: C.success,
+                      border: `2.5px solid ${C.surfaceContainerLowest}`,
+                      boxShadow: `0 0 0 1px ${C.success}40`,
+                    }}
+                  />
                 </div>
-              ) : (
-                <div className="py-6 text-center rounded-xl border" style={{ borderColor: 'var(--border-primary)', background: 'var(--bg-secondary)' }}>
-                  <FileText className="w-6 h-6 mx-auto mb-2" style={{ color: 'var(--text-tertiary)' }} />
-                  <p className="text-sm" style={{ color: 'var(--text-tertiary)' }}>No resume on file</p>
+                <h3
+                  className="text-2xl font-extrabold tracking-tight"
+                  style={{ color: C.onSurface, fontFamily: "'Manrope', sans-serif" }}
+                >
+                  {p.first_name} {p.last_name}
+                </h3>
+                {p.current_title && (
+                  <p className="text-[14px] mt-1.5 font-semibold" style={{ color: C.primary }}>
+                    {p.current_title}
+                  </p>
+                )}
+                {p.skills?.length > 0 && (
+                  <div className="flex flex-wrap justify-center gap-2 mt-5">
+                    {p.skills.slice(0, 6).map((s: string, i: number) => (
+                      <span
+                        key={i}
+                        className="px-3 py-1.5 rounded-full text-[11px] font-semibold"
+                        style={{ background: C.secondaryContainer, color: C.onSecondaryContainer }}
+                      >
+                        {s}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Contact Section */}
+              <div className="px-6 py-5" style={{ borderTop: `1px solid ${C.outlineVariant}30` }}>
+                <h4
+                  className="text-[11px] font-bold uppercase tracking-[0.1em] mb-4"
+                  style={{ color: C.outline }}
+                >
+                  Contact Information
+                </h4>
+                <div className="space-y-3">
+                  {(p.email_addresses || []).map((e: any, i: number) => (
+                    <div
+                      key={`email-${i}`}
+                      className="flex items-center gap-3 p-3 rounded-xl"
+                      style={{ background: C.surfaceContainerLow }}
+                    >
+                      <div
+                        className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
+                        style={{ background: C.surfaceContainerLowest, boxShadow: '0 1px 3px rgba(0,0,0,0.06)' }}
+                      >
+                        <Mail className="w-4 h-4" style={{ color: C.outline }} />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-[10px] font-semibold uppercase tracking-[0.08em]" style={{ color: C.outline }}>Email</p>
+                        <p className="text-[13px] font-medium truncate" style={{ color: C.onSurface }}>{e.value}</p>
+                      </div>
+                    </div>
+                  ))}
+                  {(p.phone_numbers || []).map((ph: any, i: number) => (
+                    <div
+                      key={`phone-${i}`}
+                      className="flex items-center gap-3 p-3 rounded-xl"
+                      style={{ background: C.surfaceContainerLow }}
+                    >
+                      <div
+                        className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
+                        style={{ background: C.surfaceContainerLowest, boxShadow: '0 1px 3px rgba(0,0,0,0.06)' }}
+                      >
+                        <Phone className="w-4 h-4" style={{ color: C.outline }} />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-[10px] font-semibold uppercase tracking-[0.08em]" style={{ color: C.outline }}>Phone</p>
+                        <p className="text-[13px] font-medium truncate" style={{ color: C.onSurface }}>{ph.value}</p>
+                      </div>
+                    </div>
+                  ))}
+                  {linkedInUrl && (
+                    <div
+                      className="flex items-center gap-3 p-3 rounded-xl"
+                      style={{ background: C.surfaceContainerLow }}
+                    >
+                      <div
+                        className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
+                        style={{ background: C.surfaceContainerLowest, boxShadow: '0 1px 3px rgba(0,0,0,0.06)' }}
+                      >
+                        <ExternalLink className="w-4 h-4" style={{ color: C.outline }} />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-[10px] font-semibold uppercase tracking-[0.08em]" style={{ color: C.outline }}>LinkedIn</p>
+                        <a
+                          href={linkedInUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-[13px] font-medium hover:underline truncate block"
+                          style={{ color: C.primary }}
+                        >
+                          LinkedIn Profile
+                        </a>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Location Section */}
+              {(p.address?.city || p.address?.state || p.address?.country) && (
+                <div className="px-6 py-5" style={{ borderTop: `1px solid ${C.outlineVariant}30` }}>
+                  <h4
+                    className="text-[11px] font-bold uppercase tracking-[0.1em] mb-4"
+                    style={{ color: C.outline }}
+                  >
+                    Current Location
+                  </h4>
+                  {/* Map placeholder */}
+                  <div className="relative rounded-xl overflow-hidden mb-4" style={{ height: 140 }}>
+                    <div
+                      className="absolute inset-0"
+                      style={{
+                        background: `linear-gradient(135deg, ${C.surfaceContainerHigh} 0%, ${C.surfaceContainer} 50%, ${C.surfaceContainerLow} 100%)`,
+                      }}
+                    />
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <MapPin className="w-8 h-8" style={{ color: C.outline, opacity: 0.3 }} />
+                    </div>
+                    {/* Gradient overlay at bottom */}
+                    <div
+                      className="absolute bottom-0 left-0 right-0 h-16"
+                      style={{ background: `linear-gradient(to top, ${C.surfaceContainerLowest}, transparent)` }}
+                    />
+                    {/* City label overlay */}
+                    {(p.address?.city || p.address?.state) && (
+                      <div className="absolute bottom-3 left-4">
+                        <p className="text-[13px] font-bold" style={{ color: C.onSurface }}>
+                          {[p.address?.city, p.address?.state].filter(Boolean).join(', ')}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                  {/* State / Country split */}
+                  <div className="grid grid-cols-2 gap-3">
+                    {p.address?.state && (
+                      <div
+                        className="p-3 rounded-xl"
+                        style={{ background: C.surfaceContainerLow }}
+                      >
+                        <p className="text-[10px] font-semibold uppercase tracking-[0.08em]" style={{ color: C.outline }}>State</p>
+                        <p className="text-[13px] font-medium mt-0.5" style={{ color: C.onSurface }}>{p.address.state}</p>
+                      </div>
+                    )}
+                    {p.address?.country && (
+                      <div
+                        className="p-3 rounded-xl"
+                        style={{ background: C.surfaceContainerLow }}
+                      >
+                        <p className="text-[10px] font-semibold uppercase tracking-[0.08em]" style={{ color: C.outline }}>Country</p>
+                        <p className="text-[13px] font-medium mt-0.5" style={{ color: C.onSurface }}>
+                          {countryFlag(p.address.country)} {p.address.country}
+                        </p>
+                      </div>
+                    )}
+                  </div>
                 </div>
               )}
+
+              {/* Raw API Response Section */}
+              <div className="px-6 py-5" style={{ borderTop: `1px solid ${C.outlineVariant}30` }}>
+                <button
+                  onClick={() => setRawOpen(!rawOpen)}
+                  className="flex items-center gap-2.5 w-full text-left"
+                  style={{ color: C.outline }}
+                >
+                  <div
+                    className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
+                    style={{ background: C.surfaceContainer }}
+                  >
+                    <Code2 className="w-4 h-4" style={{ color: C.outline }} />
+                  </div>
+                  <span className="text-[11px] font-bold uppercase tracking-[0.1em] flex-1">
+                    Raw API Response
+                  </span>
+                  <ChevronRight
+                    className="w-4 h-4 transition-transform duration-200"
+                    style={{ transform: rawOpen ? 'rotate(90deg)' : 'none' }}
+                  />
+                </button>
+                {rawOpen && (
+                  <pre
+                    className="mt-4 p-4 rounded-xl text-[11px] font-mono overflow-x-auto max-h-[400px] overflow-y-auto leading-relaxed"
+                    style={{ background: C.surfaceContainer, color: C.onSurface }}
+                  >
+                    {JSON.stringify(p, null, 2)}
+                  </pre>
+                )}
+              </div>
             </div>
 
-            {/* Full raw data */}
-            <details>
-              <summary className="text-[11px] font-bold uppercase tracking-wider cursor-pointer select-none" style={{ color: 'var(--text-tertiary)' }}>
-                Full Raw API Response
-              </summary>
-              <pre
-                className="mt-2 p-4 rounded-lg text-[11px] font-mono overflow-x-auto max-h-[400px] overflow-y-auto"
-                style={{ background: '#070E1A', color: '#93C5FD' }}
+            {/* Footer */}
+            <div
+              className="px-6 py-4 shrink-0 flex items-center gap-3"
+              style={{ borderTop: `1px solid ${C.outlineVariant}`, background: C.surface }}
+            >
+              <button
+                className="flex-1 py-3 rounded-xl text-[13px] font-bold text-white flex items-center justify-center gap-2.5 transition-all hover:brightness-110 active:scale-[0.98]"
+                style={{ background: C.primary, boxShadow: '0 4px 14px rgba(0,93,172,0.25)' }}
               >
-                {JSON.stringify(p, null, 2)}
-              </pre>
-            </details>
-          </div>
+                <Download className="w-4 h-4" />
+                Generate PDF Report
+              </button>
+              <button
+                className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 transition-colors hover:bg-black/5"
+                style={{ border: `1px solid ${C.outlineVariant}`, background: C.surfaceContainerLowest }}
+              >
+                <Share2 className="w-4 h-4" style={{ color: C.onSurfaceVariant }} />
+              </button>
+            </div>
+          </>
         )}
       </div>
-    </div>
-  );
-}
-
-/* ─── Helper components ────────────────────────────────── */
-
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <div>
-      <h3 className="text-[11px] font-bold uppercase tracking-wider mb-2" style={{ color: 'var(--text-tertiary)' }}>
-        {title}
-      </h3>
-      <div className="space-y-1.5">{children}</div>
-    </div>
-  );
-}
-
-function InfoRow({ icon: Icon, value, label }: { icon: any; value: string; label?: string }) {
-  if (!value) return null;
-  return (
-    <div className="flex items-center gap-2 text-[13px]" style={{ color: 'var(--text-secondary)' }}>
-      <Icon className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--text-tertiary)' }} />
-      <span className="truncate">{value}</span>
-      {label && <span className="text-[10px] shrink-0" style={{ color: 'var(--text-tertiary)' }}>({label})</span>}
     </div>
   );
 }
@@ -327,14 +420,8 @@ function InfoRow({ icon: Icon, value, label }: { icon: any; value: string; label
 /* ─── Cookie Import Dialog ─────────────────────────────── */
 
 function CookieImportDialog({
-  connectionId,
-  onImported,
-  onClose,
-}: {
-  connectionId: string;
-  onImported: () => void;
-  onClose: () => void;
-}) {
+  connectionId, onImported, onClose,
+}: { connectionId: string; onImported: () => void; onClose: () => void; }) {
   const [cookieJson, setCookieJson] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -345,84 +432,49 @@ function CookieImportDialog({
     try {
       cookies = JSON.parse(cookieJson);
       if (!Array.isArray(cookies)) throw new Error('Must be a JSON array');
-    } catch {
-      setError('Invalid JSON. Paste the cookie array from your browser.');
-      return;
-    }
+    } catch { setError('Invalid JSON. Paste the cookie array from your browser.'); return; }
 
     setSubmitting(true);
     try {
-      const res = await fetch(`${BASE_URL}/ats/connections/${connectionId}/import-cookies`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ cookies }),
-      });
+      const res = await fetch(`${BASE_URL}/ats/connections/${connectionId}/import-cookies`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cookies }) });
       const json = await res.json();
-      if (json.data?.success) {
-        onImported();
-      } else {
-        setError(json.error || json.message || 'Import failed');
-      }
-    } catch (err: any) {
-      setError(err.message);
-    } finally {
-      setSubmitting(false);
-    }
+      if (json.data?.success) { onImported(); } else { setError(json.error || json.message || 'Import failed'); }
+    } catch (err: any) { setError(err.message); }
+    finally { setSubmitting(false); }
   };
-
-  const bookmarklet = `javascript:void(document.title=JSON.stringify(document.cookie.split('; ').map(c=>{const[n,...v]=c.split('=');return{name:n,value:v.join('='),domain:location.hostname,path:'/'}})))`;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
-      <div className="absolute inset-0 bg-black/60 animate-overlay-in" onClick={onClose} />
-      <div className="relative bg-white dark:bg-[#0D1829] rounded-2xl border shadow-2xl max-w-lg w-full mx-4 p-6 animate-fade-in" style={{ borderColor: 'var(--border-primary)' }}>
+      <div className="absolute inset-0 bg-black/40" onClick={onClose} />
+      <div className="relative rounded-2xl border shadow-2xl max-w-lg w-full mx-4 p-6" style={{ background: C.surfaceContainerLowest, borderColor: `${C.outlineVariant}20` }}>
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-base font-bold" style={{ color: 'var(--text-primary)' }}>Import Browser Session</h3>
-          <button onClick={onClose} className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-black/5"><X className="w-4 h-4" style={{ color: 'var(--text-tertiary)' }} /></button>
+          <h3 className="text-base font-extrabold tracking-tight" style={{ color: C.onSurface }}>Import Browser Session</h3>
+          <button onClick={onClose} className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-black/5"><X className="w-4 h-4" style={{ color: C.outline }} /></button>
         </div>
-
-        <div className="text-[13px] mb-4 space-y-2" style={{ color: 'var(--text-secondary)' }}>
-          <p><strong>Step 1:</strong> Log into JobDiva in your browser normally.</p>
-          <p><strong>Step 2:</strong> Open DevTools (F12) → Console tab → paste this and press Enter:</p>
-          <pre className="p-3 rounded-lg text-[11px] font-mono overflow-x-auto" style={{ background: 'var(--bg-secondary)', color: 'var(--text-primary)' }}>
+        <div className="text-[13px] mb-4 space-y-2" style={{ color: C.onSurfaceVariant }}>
+          <p><strong style={{ color: C.onSurface }}>Step 1:</strong> Log into JobDiva in your browser normally.</p>
+          <p><strong style={{ color: C.onSurface }}>Step 2:</strong> Open DevTools (F12) &rarr; Console &rarr; paste this:</p>
+          <pre className="p-3 rounded-xl text-[11px] font-mono overflow-x-auto" style={{ background: C.surfaceContainerLow, color: C.onSurface }}>
 {`JSON.stringify(
   document.cookie.split('; ').map(c => {
     const [n,...v] = c.split('=');
-    return {
-      name: n,
-      value: v.join('='),
-      domain: location.hostname,
-      path: '/'
-    };
+    return { name: n, value: v.join('='),
+      domain: location.hostname, path: '/' };
   })
 )`}
           </pre>
-          <p><strong>Step 3:</strong> Copy the output and paste it below:</p>
+          <p><strong style={{ color: C.onSurface }}>Step 3:</strong> Copy the output and paste below:</p>
         </div>
-
-        {error && (
-          <div className="mb-3 p-3 rounded-lg text-[13px] font-medium" style={{ background: 'rgba(248,113,113,0.08)', color: '#F87171' }}>
-            {error}
-          </div>
-        )}
-
-        <textarea
-          value={cookieJson}
-          onChange={e => setCookieJson(e.target.value)}
+        {error && <div className="mb-3 p-3 rounded-xl text-[13px] font-medium" style={{ background: '#ffdad6', color: C.error }}>{error}</div>}
+        <textarea value={cookieJson} onChange={e => setCookieJson(e.target.value)}
           placeholder='[{"name":"JSESSIONID","value":"abc123","domain":"www2.jobdiva.com","path":"/"}]'
-          rows={4}
-          className="w-full px-4 py-3 rounded-lg text-[12px] font-mono border outline-none mb-3 resize-none focus:ring-2 focus:ring-blue-500/20"
-          style={{ background: 'var(--bg-elevated)', borderColor: 'var(--border-primary)', color: 'var(--text-primary)' }}
-        />
-
+          rows={4} className="w-full px-4 py-3 rounded-xl text-[12px] font-mono border outline-none mb-3 resize-none focus:ring-2 focus:ring-blue-500/20"
+          style={{ background: C.surface, borderColor: `${C.outlineVariant}40`, color: C.onSurface }} />
         <div className="flex justify-end gap-2">
-          <button onClick={onClose} className="px-4 py-2 rounded-lg text-[13px] font-medium" style={{ color: 'var(--text-secondary)' }}>Cancel</button>
-          <button
-            onClick={handleImport}
-            disabled={submitting || !cookieJson.trim()}
-            className="px-5 py-2 rounded-lg text-[13px] font-semibold text-white disabled:opacity-40"
-            style={{ background: '#3B82F6' }}
-          >
+          <button onClick={onClose} className="px-4 py-2 rounded-lg text-[13px] font-medium" style={{ color: C.onSurfaceVariant }}>Cancel</button>
+          <button onClick={handleImport} disabled={submitting || !cookieJson.trim()}
+            className="px-5 py-2 rounded-lg text-[13px] font-bold text-white disabled:opacity-40 transition-all hover:brightness-110"
+            style={{ background: C.primary }}>
             {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Import Cookies'}
           </button>
         </div>
@@ -434,16 +486,8 @@ function CookieImportDialog({
 /* ─── CAPTCHA Dialog ───────────────────────────────────── */
 
 function CaptchaDialog({
-  connectionId,
-  captchaImage,
-  onSolved,
-  onClose,
-}: {
-  connectionId: string;
-  captchaImage: string | null;
-  onSolved: () => void;
-  onClose: () => void;
-}) {
+  connectionId, captchaImage, onSolved, onClose,
+}: { connectionId: string; captchaImage: string | null; onSolved: () => void; onClose: () => void; }) {
   const [solution, setSolution] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -451,68 +495,35 @@ function CaptchaDialog({
 
   const handleSubmit = async () => {
     if (!solution.trim()) return;
-    setSubmitting(true);
-    setError(null);
+    setSubmitting(true); setError(null);
     try {
-      const res = await fetch(`${BASE_URL}/ats/connections/${connectionId}/captcha`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ solution: solution.trim() }),
-      });
+      const res = await fetch(`${BASE_URL}/ats/connections/${connectionId}/captcha`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ solution: solution.trim() }) });
       const json = await res.json();
       const data = json.data || json;
-      if (data.success) {
-        onSolved();
-      } else {
-        setError(data.message || 'Incorrect CAPTCHA');
-        if (data.captcha_image) setImage(data.captcha_image);
-        setSolution('');
-      }
-    } catch (err: any) {
-      setError(err.message);
-    } finally {
-      setSubmitting(false);
-    }
+      if (data.success) { onSolved(); }
+      else { setError(data.message || 'Incorrect CAPTCHA'); if (data.captcha_image) setImage(data.captcha_image); setSolution(''); }
+    } catch (err: any) { setError(err.message); }
+    finally { setSubmitting(false); }
   };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
-      <div className="absolute inset-0 bg-black/60 animate-overlay-in" onClick={onClose} />
-      <div className="relative bg-white dark:bg-[#0D1829] rounded-2xl border shadow-2xl max-w-md w-full mx-4 p-6 animate-fade-in-scale" style={{ borderColor: 'var(--border-primary)' }}>
+      <div className="absolute inset-0 bg-black/40" onClick={onClose} />
+      <div className="relative rounded-2xl border shadow-2xl max-w-md w-full mx-4 p-6" style={{ background: C.surfaceContainerLowest, borderColor: `${C.outlineVariant}20` }}>
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-base font-bold" style={{ color: 'var(--text-primary)' }}>CAPTCHA Required</h3>
-          <button onClick={onClose} className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-black/5"><X className="w-4 h-4" style={{ color: 'var(--text-tertiary)' }} /></button>
+          <h3 className="text-base font-extrabold" style={{ color: C.onSurface }}>CAPTCHA Required</h3>
+          <button onClick={onClose} className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-black/5"><X className="w-4 h-4" style={{ color: C.outline }} /></button>
         </div>
-        <p className="text-[13px] mb-4" style={{ color: 'var(--text-secondary)' }}>
-          The ATS is showing a CAPTCHA. Please solve it to continue with browser mode.
-        </p>
-        {image && (
-          <div className="mb-4 rounded-lg overflow-hidden border" style={{ borderColor: 'var(--border-primary)' }}>
-            <img src={image} alt="CAPTCHA" className="w-full" />
-          </div>
-        )}
-        {error && (
-          <div className="mb-3 p-3 rounded-lg text-[13px] font-medium" style={{ background: 'rgba(248,113,113,0.08)', color: '#F87171' }}>
-            {error}
-          </div>
-        )}
+        <p className="text-[13px] mb-4" style={{ color: C.onSurfaceVariant }}>Solve the CAPTCHA to continue with browser mode.</p>
+        {image && <div className="mb-4 rounded-xl overflow-hidden border" style={{ borderColor: `${C.outlineVariant}20` }}><img src={image} alt="CAPTCHA" className="w-full" /></div>}
+        {error && <div className="mb-3 p-3 rounded-xl text-[13px] font-medium" style={{ background: '#ffdad6', color: C.error }}>{error}</div>}
         <div className="flex gap-2">
-          <input
-            type="text"
-            value={solution}
-            onChange={e => setSolution(e.target.value)}
-            onKeyDown={e => e.key === 'Enter' && handleSubmit()}
-            placeholder="Enter CAPTCHA text..."
-            autoFocus
+          <input type="text" value={solution} onChange={e => setSolution(e.target.value)} onKeyDown={e => e.key === 'Enter' && handleSubmit()} placeholder="Enter CAPTCHA text..." autoFocus
             className="flex-1 px-4 py-2.5 rounded-lg text-sm border outline-none focus:ring-2 focus:ring-blue-500/20"
-            style={{ background: 'var(--bg-elevated)', borderColor: 'var(--border-primary)', color: 'var(--text-primary)' }}
-          />
-          <button
-            onClick={handleSubmit}
-            disabled={submitting || !solution.trim()}
-            className="px-5 py-2.5 rounded-lg text-sm font-semibold text-white disabled:opacity-40"
-            style={{ background: '#3B82F6' }}
-          >
+            style={{ background: C.surface, borderColor: `${C.outlineVariant}40`, color: C.onSurface }} />
+          <button onClick={handleSubmit} disabled={submitting || !solution.trim()}
+            className="px-5 py-2.5 rounded-lg text-sm font-bold text-white disabled:opacity-40"
+            style={{ background: C.primary }}>
             {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Submit'}
           </button>
         </div>
@@ -522,8 +533,23 @@ function CaptchaDialog({
 }
 
 /* ═══════════════════════════════════════════════════════════
-   MAIN COMPONENT
+   MAIN COMPONENT — Material 3 / Stitch Design System
    ═══════════════════════════════════════════════════════════ */
+
+const STATUS_COLORS: Record<string, { bg: string; text: string }> = {
+  active: { bg: '#d1fae5', text: '#065f46' },
+  interviewing: { bg: '#dbeafe', text: C.primary },
+  screening: { bg: '#fef3c7', text: '#92400e' },
+  new: { bg: C.surfaceContainerHigh, text: C.onSurfaceVariant },
+  hired: { bg: '#d1fae5', text: '#065f46' },
+};
+
+const AVATAR_COLORS = [
+  { bg: `${C.primary}15`, text: C.primary },
+  { bg: '#565e7118', text: '#565e71' },
+  { bg: '#505d7118', text: '#505d71' },
+  { bg: `${C.success}15`, text: C.success },
+];
 
 export function AtsTest() {
   const [selectedAts, setSelectedAts] = useState<AtsProvider>(ATS_LIST[0]);
@@ -538,258 +564,304 @@ export function AtsTest() {
   const [captcha, setCaptcha] = useState<{ connectionId: string; image: string | null } | null>(null);
   const [browserConnecting, setBrowserConnecting] = useState(false);
   const [showCookieImport, setShowCookieImport] = useState(false);
+  const [showJsonPanel, setShowJsonPanel] = useState(false);
+  const [activeTab, setActiveTab] = useState('Dashboard');
 
   const handleSearch = useCallback(async () => {
     if (!query.trim()) return;
     const connId = mode === 'browser' ? (selectedAts.browserConnectionId || selectedAts.connectionId) : selectedAts.connectionId;
-    if (!connId) {
-      setError(`${selectedAts.name} is not connected yet.`);
-      return;
-    }
-
-    setLoading(true);
-    setError(null);
-    setResults([]);
-    setDuration(null);
-    setOpenProfileId(null);
-
+    if (!connId) { setError(`${selectedAts.name} is not connected yet.`); return; }
+    setLoading(true); setError(null); setResults([]); setDuration(null); setOpenProfileId(null);
     const start = performance.now();
     try {
-      const params = new URLSearchParams({
-        connection_id: connId,
-        query: query.trim(),
-      });
-
+      const params = new URLSearchParams({ connection_id: connId, query: query.trim() });
       const res = await fetch(`${BASE_URL}/ats/${searchType}/search?${params}`);
       const elapsed = Math.round(performance.now() - start);
       setDuration(elapsed);
-
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({ message: res.statusText }));
-        throw new Error(err.message || `Error ${res.status}`);
-      }
-
+      if (!res.ok) { const err = await res.json().catch(() => ({ message: res.statusText })); throw new Error(err.message || `Error ${res.status}`); }
       const json = await res.json();
       setResults(json.data || []);
-    } catch (err: any) {
-      setDuration(Math.round(performance.now() - start));
-      setError(err.message || 'Search failed');
-    } finally {
-      setLoading(false);
-    }
-  }, [query, selectedAts, searchType]);
+    } catch (err: any) { setDuration(Math.round(performance.now() - start)); setError(err.message || 'Search failed'); }
+    finally { setLoading(false); }
+  }, [query, selectedAts, searchType, mode]);
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter') handleSearch();
-  };
+  const handleKeyDown = (e: React.KeyboardEvent) => { if (e.key === 'Enter') handleSearch(); };
 
   const handleBrowserConnect = useCallback(async () => {
     const connId = selectedAts.browserConnectionId;
     if (!connId) return;
-    setBrowserConnecting(true);
-    setError(null);
+    setBrowserConnecting(true); setError(null);
     try {
       const res = await fetch(`${BASE_URL}/ats/connections/${connId}/test`, { method: 'POST' });
-      const json = await res.json();
-      const data = json.data || json;
-      if (data.captcha_required) {
-        setCaptcha({ connectionId: connId, image: data.captcha_image });
-      } else if (data.success) {
-        setError(null);
-      } else {
-        setError(`Browser connect failed: ${data.message}`);
-      }
-    } catch (err: any) {
-      setError(err.message);
-    } finally {
-      setBrowserConnecting(false);
-    }
+      const json = await res.json(); const data = json.data || json;
+      if (data.captcha_required) { setCaptcha({ connectionId: connId, image: data.captcha_image }); }
+      else if (data.success) { setError(null); }
+      else { setError(`Browser connect failed: ${data.message}`); }
+    } catch (err: any) { setError(err.message); }
+    finally { setBrowserConnecting(false); }
   }, [selectedAts]);
 
-  return (
-    <div className="flex h-screen" style={{ background: 'var(--bg-primary)' }}>
+  const activeConnId = mode === 'browser' ? (selectedAts.browserConnectionId || selectedAts.connectionId) : selectedAts.connectionId;
 
-      {/* ── Left Panel: ATS List ── */}
-      <div
-        className="w-[260px] shrink-0 border-r flex flex-col h-full overflow-hidden"
-        style={{ background: 'var(--bg-secondary)', borderColor: 'var(--border-primary)' }}
-      >
-        <div className="px-4 py-4 border-b" style={{ borderColor: 'var(--border-primary)' }}>
-          <h2 className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>ATS Providers</h2>
-          <p className="text-[11px] mt-0.5" style={{ color: 'var(--text-tertiary)' }}>Select a provider to test</p>
+  const jsonResponseData = results.length > 0
+    ? { status: 200, data: results, count: results.length, provider: selectedAts.name, mode, duration_ms: duration }
+    : error ? { status: 400, error, provider: selectedAts.name } : null;
+
+  return (
+    <div className="flex min-h-screen overflow-hidden" style={{ fontFamily: "'Manrope', sans-serif", background: C.surface, color: C.onSurface }}>
+
+      {/* ═══ Sidebar ═══ */}
+      <aside className="fixed left-0 top-0 h-screen w-64 flex flex-col py-6 z-50" style={{ background: C.sidebar }}>
+        {/* Logo */}
+        <div className="px-6 mb-8 flex items-center gap-3">
+          <div className="w-8 h-8 rounded-lg flex items-center justify-center overflow-hidden" style={{ background: C.primaryContainer }}>
+            <span className="text-white text-xs font-extrabold">TB</span>
+          </div>
+          <div>
+            <h1 className="text-white font-extrabold text-lg tracking-tight">TalBridge</h1>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.15em]" style={{ color: C.sidebarText, opacity: 0.7 }}>
+              ATS Providers
+            </p>
+          </div>
         </div>
-        <div className="flex-1 overflow-y-auto py-2 px-2">
+
+        {/* Provider Nav */}
+        <nav className="flex-1 overflow-y-auto space-y-1 px-3" style={{ scrollbarWidth: 'none' }}>
           {ATS_LIST.map((ats) => {
             const isActive = selectedAts.id === ats.id;
-            const isLive = ats.status === 'live';
             return (
               <button
                 key={ats.id}
                 onClick={() => { setSelectedAts(ats); setMode(ats.modes[0]); setResults([]); setError(null); setDuration(null); setOpenProfileId(null); }}
-                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition-all duration-150 mb-0.5"
+                className="w-full flex items-center px-3 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] transition-all text-left"
                 style={{
-                  background: isActive ? 'var(--bg-elevated)' : 'transparent',
-                  border: isActive ? '1px solid var(--border-primary)' : '1px solid transparent',
-                  boxShadow: isActive ? 'var(--shadow-card)' : 'none',
+                  background: isActive ? `${C.primaryContainer}26` : 'transparent',
+                  color: isActive ? C.sidebarActive : C.sidebarText,
+                  borderLeft: isActive ? `4px solid ${C.primaryContainer}` : '4px solid transparent',
+                  opacity: isActive ? 1 : 0.7,
+                  transform: isActive ? 'scale(0.95)' : 'scale(1)',
                 }}
+                onMouseOver={e => { if (!isActive) { e.currentTarget.style.background = 'rgba(255,255,255,0.05)'; e.currentTarget.style.opacity = '1'; } }}
+                onMouseOut={e => { if (!isActive) { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.opacity = '0.7'; } }}
               >
-                <div
-                  className="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold shrink-0"
-                  style={{ background: isLive ? 'rgba(59,130,246,0.1)' : 'var(--bg-tertiary)', color: isLive ? '#3B82F6' : 'var(--text-tertiary)' }}
-                >
-                  {ats.name.substring(0, 2).toUpperCase()}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="text-[13px] font-semibold truncate" style={{ color: 'var(--text-primary)' }}>{ats.name}</div>
-                  <div className="flex items-center gap-1.5 mt-0.5">
-                    {isLive ? (
-                      <><span className="w-1.5 h-1.5 rounded-full" style={{ background: '#34D399' }} /><span className="text-[10px] font-medium" style={{ color: '#34D399' }}>Connected</span></>
-                    ) : (
-                      <span className="text-[10px] font-medium" style={{ color: 'var(--text-tertiary)' }}>Coming soon</span>
-                    )}
-                  </div>
-                </div>
-                {isActive && <ChevronRight className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--text-tertiary)' }} />}
+                {ats.name}
               </button>
             );
           })}
-        </div>
-      </div>
+        </nav>
 
-      {/* ── Right Panel: Search & Results ── */}
-      <div className="flex-1 flex flex-col h-full overflow-hidden">
-        {/* Header */}
-        <div className="px-6 py-4 border-b flex items-center justify-between" style={{ borderColor: 'var(--border-primary)' }}>
-          <div className="flex items-center gap-3">
-            <h1 className="text-lg font-bold" style={{ color: 'var(--text-primary)' }}>{selectedAts.name}</h1>
-            {selectedAts.status === 'live' && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider" style={{ background: 'rgba(52,211,153,0.1)', color: '#34D399' }}>
-                <CheckCircle2 className="w-3 h-3" /> Live
-              </span>
+        {/* Add Provider */}
+        <div className="px-4 mt-6">
+          <button
+            className="w-full flex items-center justify-center gap-2 py-3 rounded-lg text-white font-bold text-xs uppercase tracking-wider transition-colors"
+            style={{ background: C.primary, boxShadow: '0 4px 14px rgba(0,0,0,0.2)' }}
+            onMouseOver={e => e.currentTarget.style.background = '#004786'}
+            onMouseOut={e => e.currentTarget.style.background = C.primary}
+          >
+            <Plus className="w-4 h-4" />
+            Add Provider
+          </button>
+        </div>
+      </aside>
+
+      {/* ═══ Main Content ═══ */}
+      <main className="ml-64 flex-1 flex flex-col h-screen relative" style={{ background: C.surface }}>
+
+        {/* Top Nav */}
+        <header className="h-16 w-full flex items-center justify-between px-8 z-40 shrink-0" style={{ background: C.surface }}>
+          <nav className="flex items-center gap-6">
+            {['Dashboard', 'Documentation', 'API Keys', 'Logs'].map((tab) => (
+              <button
+                key={tab}
+                onClick={() => setActiveTab(tab)}
+                className="text-sm font-medium tracking-tight transition-colors pb-1"
+                style={{
+                  color: activeTab === tab ? C.primaryContainer : '#5f6368',
+                  borderBottom: activeTab === tab ? `2px solid ${C.primaryContainer}` : '2px solid transparent',
+                }}
+              >
+                {tab}
+              </button>
+            ))}
+          </nav>
+          <div className="flex items-center gap-4">
+            {/* Mode toggle + browser buttons */}
+            {mode === 'browser' && selectedAts.browserConnectionId && (
+              <>
+                <button onClick={handleBrowserConnect} disabled={browserConnecting}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all disabled:opacity-40"
+                  style={{ background: '#d1fae515', color: C.success }}>
+                  {browserConnecting ? <Loader2 className="w-3 h-3 animate-spin" /> : <Globe className="w-3 h-3" />}
+                  Auto Login
+                </button>
+                <button onClick={() => setShowCookieImport(true)}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all"
+                  style={{ background: `${C.primary}10`, color: C.primary }}>
+                  <Key className="w-3 h-3" /> Import Session
+                </button>
+              </>
             )}
+            <button
+              onClick={() => setShowJsonPanel(!showJsonPanel)}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all"
+              style={{
+                background: showJsonPanel ? `${C.primary}10` : 'transparent',
+                color: showJsonPanel ? C.primary : '#5f6368',
+              }}
+            >
+              <Code2 className="w-3.5 h-3.5" /> JSON
+            </button>
+            <button className="p-2 rounded-full transition-colors" style={{ color: '#5f6368' }}
+              onMouseOver={e => e.currentTarget.style.background = C.surfaceContainerLow}
+              onMouseOut={e => e.currentTarget.style.background = 'transparent'}>
+              <Bell className="w-5 h-5" />
+            </button>
+            <button className="p-2 rounded-full transition-colors" style={{ color: '#5f6368' }}
+              onMouseOver={e => e.currentTarget.style.background = C.surfaceContainerLow}
+              onMouseOut={e => e.currentTarget.style.background = 'transparent'}>
+              <Settings className="w-5 h-5" />
+            </button>
+            <div className="h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold"
+              style={{ background: C.surfaceContainerHigh, color: C.onSurfaceVariant, border: `1px solid ${C.outlineVariant}30` }}>
+              T
+            </div>
           </div>
-          <div className="flex items-center gap-2">
-            <div className="flex items-center rounded-lg overflow-hidden border" style={{ borderColor: 'var(--border-primary)' }}>
+        </header>
+
+        {/* Dynamic Content */}
+        <section className="flex-1 overflow-y-auto p-8 space-y-6" style={{ background: C.surfaceContainerLow }}>
+
+          {/* Page Header */}
+          <div className="flex items-end justify-between">
+            <div>
+              <div className="flex items-center gap-3 mb-1">
+                <h2 className="text-3xl font-extrabold tracking-tighter" style={{ color: C.sidebar }}>
+                  {selectedAts.name}
+                </h2>
+                {selectedAts.status === 'live' && (
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider"
+                    style={{ background: '#d1fae5', color: '#065f46' }}>
+                    <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: '#10b981' }} />
+                    LIVE
+                  </span>
+                )}
+              </div>
+              <p className="text-sm font-medium" style={{ color: C.onSurfaceVariant }}>
+                {selectedAts.status === 'live'
+                  ? `Active synchronization with ${selectedAts.name} ATS instance.`
+                  : `${selectedAts.name} connector coming soon.`}
+              </p>
+            </div>
+
+            {/* API / Browser Toggle */}
+            <div className="p-1 rounded-lg flex items-center" style={{ background: C.surfaceContainerHigh, boxShadow: '0 1px 3px rgba(0,0,0,0.06)' }}>
               {selectedAts.modes.map((m) => (
                 <button
                   key={m}
                   onClick={() => setMode(m)}
-                  className="flex items-center gap-1.5 px-4 py-2 text-[12px] font-semibold uppercase tracking-wide transition-all"
-                  style={{ background: mode === m ? '#3B82F6' : 'var(--bg-elevated)', color: mode === m ? '#fff' : 'var(--text-secondary)' }}
+                  className="px-4 py-1.5 text-xs font-bold tracking-[0.12em] uppercase transition-all rounded-md"
+                  style={{
+                    background: mode === m ? C.surfaceContainerLowest : 'transparent',
+                    color: mode === m ? C.primary : C.onSurfaceVariant,
+                    boxShadow: mode === m ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
+                  }}
                 >
-                  {m === 'api' ? <Wifi className="w-3.5 h-3.5" /> : <Globe className="w-3.5 h-3.5" />}
                   {m}
                 </button>
               ))}
             </div>
-            {mode === 'browser' && selectedAts.browserConnectionId && (
-              <>
-                <button
-                  onClick={handleBrowserConnect}
-                  disabled={browserConnecting}
-                  className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-[12px] font-semibold transition-all hover:opacity-80 disabled:opacity-40"
-                  style={{ background: 'rgba(52,211,153,0.1)', color: '#34D399', border: '1px solid rgba(52,211,153,0.2)' }}
-                >
-                  {browserConnecting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Globe className="w-3.5 h-3.5" />}
-                  {browserConnecting ? 'Connecting...' : 'Auto Login'}
-                </button>
-                <button
-                  onClick={() => setShowCookieImport(true)}
-                  className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-[12px] font-semibold transition-all hover:opacity-80"
-                  style={{ background: 'rgba(59,130,246,0.1)', color: '#3B82F6', border: '1px solid rgba(59,130,246,0.2)' }}
-                >
-                  <Key className="w-3.5 h-3.5" />
-                  Import Session
-                </button>
-              </>
-            )}
           </div>
-        </div>
 
-        {/* Search controls */}
-        <div className="px-6 py-4 border-b" style={{ borderColor: 'var(--border-primary)', background: 'var(--bg-secondary)' }}>
-          <div className="flex items-center gap-1 mb-3">
+          {/* Bento Filter Bar */}
+          <div className="grid grid-cols-12 gap-4">
+            <div className="col-span-8 p-4 rounded-xl flex items-center gap-3"
+              style={{ background: C.surfaceContainerLowest, boxShadow: '0 1px 3px rgba(0,0,0,0.04)', border: `1px solid ${C.outlineVariant}18` }}>
+              <Search className="w-5 h-5" style={{ color: C.outline }} />
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={handleKeyDown}
+                placeholder={`Search ${searchType} by name, skill, or ID...`}
+                disabled={selectedAts.status !== 'live'}
+                className="bg-transparent border-none focus:ring-0 outline-none text-sm w-full font-medium"
+                style={{ color: C.onSurface }}
+              />
+            </div>
+            <div
+              className="col-span-2 p-4 rounded-xl flex items-center justify-between cursor-pointer transition-colors"
+              style={{ background: C.surfaceContainerLowest, boxShadow: '0 1px 3px rgba(0,0,0,0.04)', border: `1px solid ${C.outlineVariant}18` }}
+              onMouseOver={e => e.currentTarget.style.background = C.surfaceContainer}
+              onMouseOut={e => e.currentTarget.style.background = C.surfaceContainerLowest}
+            >
+              <span className="text-xs font-bold uppercase tracking-[0.12em]" style={{ color: C.onSurfaceVariant }}>
+                {searchType}
+              </span>
+              <ChevronRight className="w-4 h-4 rotate-90" style={{ color: C.outline }} />
+            </div>
+            <button
+              onClick={handleSearch}
+              disabled={loading || !query.trim() || selectedAts.status !== 'live'}
+              className="col-span-2 p-4 rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-all disabled:opacity-40 text-white"
+              style={{ background: C.primary, boxShadow: '0 4px 14px rgba(0,93,172,0.2)' }}
+              onMouseOver={e => { if (!loading) e.currentTarget.style.filter = 'brightness(1.1)'; }}
+              onMouseOut={e => e.currentTarget.style.filter = 'none'}
+            >
+              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ListFilter className="w-4 h-4" />}
+              <span className="text-xs font-bold uppercase tracking-wider">
+                {loading ? 'Searching' : 'Search'}
+              </span>
+            </button>
+          </div>
+
+          {/* Entity type pills */}
+          <div className="flex items-center gap-2">
             {(['candidates', 'jobs', 'companies'] as const).map((type) => (
               <button
                 key={type}
                 onClick={() => { setSearchType(type); setResults([]); setError(null); setOpenProfileId(null); }}
-                className="px-3 py-1.5 rounded-md text-[12px] font-semibold capitalize transition-all"
+                className="px-3.5 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-wider transition-all"
                 style={{
-                  background: searchType === type ? 'var(--bg-elevated)' : 'transparent',
-                  color: searchType === type ? 'var(--text-primary)' : 'var(--text-tertiary)',
-                  border: searchType === type ? '1px solid var(--border-primary)' : '1px solid transparent',
-                  boxShadow: searchType === type ? 'var(--shadow-card)' : 'none',
+                  background: searchType === type ? `${C.primary}12` : C.surfaceContainerLowest,
+                  color: searchType === type ? C.primary : C.onSurfaceVariant,
+                  border: `1px solid ${searchType === type ? `${C.primary}30` : `${C.outlineVariant}20`}`,
                 }}
               >
                 {type}
               </button>
             ))}
           </div>
-          <div className="flex gap-2">
-            <div className="flex-1 relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: 'var(--text-tertiary)' }} />
-              <input
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                onKeyDown={handleKeyDown}
-                placeholder={
-                  searchType === 'candidates' ? 'Search by name, or skills: "Java and Oracle", "React, Python"' :
-                  searchType === 'jobs' ? 'Search jobs (title, code...)' :
-                  'Search companies (name...)'
-                }
-                disabled={selectedAts.status !== 'live'}
-                className="w-full pl-10 pr-4 py-2.5 rounded-lg text-sm border outline-none transition-all focus:ring-2 focus:ring-blue-500/20"
-                style={{ background: 'var(--bg-elevated)', borderColor: 'var(--border-primary)', color: 'var(--text-primary)' }}
-              />
-            </div>
-            <button
-              onClick={handleSearch}
-              disabled={loading || !query.trim() || selectedAts.status !== 'live'}
-              className="px-5 py-2.5 rounded-lg text-sm font-semibold text-white transition-all disabled:opacity-40"
-              style={{ background: '#3B82F6' }}
-            >
-              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Search'}
-            </button>
-          </div>
-          {(duration !== null || loading) && (
-            <div className="flex items-center gap-3 mt-2 text-[11px] font-medium" style={{ color: 'var(--text-tertiary)' }}>
-              {loading && <span>Searching {selectedAts.name} via {mode.toUpperCase()}...</span>}
-              {!loading && duration !== null && (
-                <>
-                  <span className="flex items-center gap-1"><Clock className="w-3 h-3" /> {duration}ms</span>
-                  <span>{results.length} result{results.length !== 1 ? 's' : ''}</span>
-                  <span className="uppercase" style={{ color: '#3B82F6' }}>{mode}</span>
-                </>
-              )}
-            </div>
-          )}
-        </div>
-
-        {/* Results */}
-        <div className="flex-1 overflow-y-auto px-6 py-4">
-          {/* Empty state */}
-          {!loading && !error && results.length === 0 && !duration && (
-            <div className="flex flex-col items-center justify-center h-full text-center">
-              <div className="w-16 h-16 rounded-2xl flex items-center justify-center mb-4" style={{ background: 'var(--bg-secondary)' }}>
-                <Search className="w-7 h-7" style={{ color: 'var(--text-tertiary)' }} />
-              </div>
-              <h3 className="text-base font-semibold mb-1" style={{ color: 'var(--text-primary)' }}>Search {selectedAts.name}</h3>
-              <p className="text-sm max-w-sm" style={{ color: 'var(--text-tertiary)' }}>
-                {selectedAts.status === 'live'
-                  ? 'Enter a name to search, or use "Java and Oracle" for multi-skill queries.'
-                  : `${selectedAts.name} connector is not yet available.`}
-              </p>
-            </div>
-          )}
 
           {/* Error */}
           {error && (
-            <div className="flex items-start gap-3 p-4 rounded-xl border" style={{ background: 'rgba(248,113,113,0.06)', borderColor: 'rgba(248,113,113,0.15)' }}>
-              <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" style={{ color: '#F87171' }} />
+            <div className="flex items-start gap-3 p-5 rounded-xl" style={{ background: '#fef2f2', border: '1px solid #fecaca' }}>
+              <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" style={{ color: C.error }} />
               <div>
-                <p className="text-sm font-semibold" style={{ color: '#F87171' }}>Search failed</p>
-                <p className="text-[13px] mt-0.5" style={{ color: 'var(--text-secondary)' }}>{error}</p>
+                <p className="text-sm font-bold" style={{ color: C.error }}>Search failed</p>
+                <p className="text-[13px] mt-0.5" style={{ color: C.onSurfaceVariant }}>{error}</p>
+              </div>
+            </div>
+          )}
+
+          {/* Loading */}
+          {loading && (
+            <div className="flex items-center justify-center py-16">
+              <Loader2 className="w-6 h-6 animate-spin" style={{ color: C.primary }} />
+              <span className="ml-3 text-sm font-medium" style={{ color: C.onSurfaceVariant }}>Searching {selectedAts.name}...</span>
+            </div>
+          )}
+
+          {/* Empty state */}
+          {!loading && !error && results.length === 0 && !duration && (
+            <div className="rounded-xl overflow-hidden" style={{ background: C.surfaceContainerLowest, boxShadow: '0 1px 3px rgba(0,0,0,0.04)', border: `1px solid ${C.outlineVariant}18` }}>
+              <div className="flex flex-col items-center justify-center py-20 text-center">
+                <Search className="w-10 h-10 mb-4" style={{ color: C.outlineVariant }} />
+                <h3 className="text-base font-extrabold mb-1 tracking-tight" style={{ color: C.onSurface }}>Search {selectedAts.name}</h3>
+                <p className="text-sm max-w-sm" style={{ color: C.onSurfaceVariant }}>
+                  {selectedAts.status === 'live'
+                    ? 'Enter a name to search, or use "Java and Oracle" for multi-skill queries.'
+                    : `${selectedAts.name} connector is not yet available.`}
+                </p>
               </div>
             </div>
           )}
@@ -797,91 +869,163 @@ export function AtsTest() {
           {/* No results */}
           {!loading && !error && results.length === 0 && duration !== null && (
             <div className="text-center py-12">
-              <p className="text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>No {searchType} found for "{query}"</p>
+              <p className="text-sm font-medium" style={{ color: C.onSurfaceVariant }}>No {searchType} found for "{query}"</p>
             </div>
           )}
 
-          {/* Results list */}
-          {results.length > 0 && (
-            <div className="space-y-1.5">
-              {results.map((item: any) => {
-                const displayName = item.first_name
-                  ? `${item.first_name} ${item.last_name}`.trim()
-                  : item.title || item.name || `ID: ${item.remote_id}`;
-                const subtitle = item.current_title || item.status || '';
-                const email = item.email_addresses?.[0]?.value || '';
-                const phone = item.phone_numbers?.[0]?.value || '';
-                const location = [item.address?.city, item.address?.state].filter(Boolean).join(', ');
+          {/* ─── Data Table ─── */}
+          {results.length > 0 && !loading && (
+            <div className="rounded-xl overflow-hidden" style={{ background: C.surfaceContainerLowest, boxShadow: '0 1px 3px rgba(0,0,0,0.04)', border: `1px solid ${C.outlineVariant}18` }}>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr style={{ background: `${C.surfaceContainerLow}80` }}>
+                      <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-[0.12em]" style={{ color: C.onSurfaceVariant }}>Candidate Name</th>
+                      <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-[0.12em]" style={{ color: C.onSurfaceVariant }}>Status</th>
+                      <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-[0.12em]" style={{ color: C.onSurfaceVariant }}>Email Address</th>
+                      <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-[0.12em]" style={{ color: C.onSurfaceVariant }}>Phone</th>
+                      <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-[0.12em]" style={{ color: C.onSurfaceVariant }}>Location</th>
+                      <th className="px-6 py-4 text-right"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {results.map((item: any, idx: number) => {
+                      const displayName = item.first_name
+                        ? `${item.first_name} ${item.last_name}`.trim()
+                        : item.title || item.name || `ID: ${item.remote_id}`;
+                      const initials = item.first_name
+                        ? `${item.first_name[0]}${(item.last_name || '')[0] || ''}`.toUpperCase()
+                        : displayName.substring(0, 2).toUpperCase();
+                      const email = item.email_addresses?.[0]?.value || '\u2014';
+                      const phone = item.phone_numbers?.[0]?.value || '\u2014';
+                      const city = item.address?.city ? `${item.address.city}${item.address.state ? ', ' + item.address.state : ''}` : '\u2014';
+                      const status = (item.status || 'active').toLowerCase();
+                      const statusStyle = STATUS_COLORS[status] || STATUS_COLORS.active;
+                      const avatarStyle = AVATAR_COLORS[idx % AVATAR_COLORS.length];
 
-                return (
-                  <div
-                    key={item.remote_id}
-                    className="flex items-center gap-4 px-4 py-3 rounded-xl border transition-all duration-150 cursor-pointer hover:shadow-md"
-                    style={{ background: 'var(--bg-elevated)', borderColor: 'var(--border-primary)', boxShadow: 'var(--shadow-card)' }}
-                    onClick={() => setOpenProfileId(item.remote_id)}
-                  >
-                    <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0" style={{ background: 'rgba(59,130,246,0.08)' }}>
-                      {searchType === 'candidates' ? <User className="w-4 h-4" style={{ color: '#3B82F6' }} /> :
-                       searchType === 'jobs' ? <Briefcase className="w-4 h-4" style={{ color: '#3B82F6' }} /> :
-                       <Building2 className="w-4 h-4" style={{ color: '#3B82F6' }} />}
-                    </div>
+                      return (
+                        <tr
+                          key={item.remote_id}
+                          className="group cursor-pointer transition-colors"
+                          style={{ borderTop: `1px solid ${C.surfaceContainerHigh}60` }}
+                          onClick={() => setOpenProfileId(item.remote_id)}
+                          onMouseOver={(e) => e.currentTarget.style.background = C.surfaceContainerLow}
+                          onMouseOut={(e) => e.currentTarget.style.background = 'transparent'}
+                        >
+                          <td className="px-6 py-4">
+                            <div className="flex items-center gap-3">
+                              <div className="w-8 h-8 rounded flex items-center justify-center text-xs font-bold"
+                                style={{ background: avatarStyle.bg, color: avatarStyle.text }}>
+                                {initials}
+                              </div>
+                              <span className="text-sm font-bold" style={{ color: C.onSurface }}>{displayName}</span>
+                            </div>
+                          </td>
+                          <td className="px-6 py-4">
+                            <span className="px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider"
+                              style={{ background: statusStyle.bg, color: statusStyle.text }}>
+                              {status}
+                            </span>
+                          </td>
+                          <td className="px-6 py-4 text-sm font-medium" style={{ color: C.onSurfaceVariant }}>{email}</td>
+                          <td className="px-6 py-4 text-sm font-medium" style={{ color: C.onSurfaceVariant }}>{phone}</td>
+                          <td className="px-6 py-4 text-sm font-medium" style={{ color: C.onSurfaceVariant }}>{city}</td>
+                          <td className="px-6 py-4 text-right">
+                            <button
+                              className="opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded"
+                              style={{ color: C.outline }}
+                              onMouseOver={e => e.currentTarget.style.background = C.surfaceContainerHigh}
+                              onMouseOut={e => e.currentTarget.style.background = 'transparent'}
+                              onClick={(e) => { e.stopPropagation(); }}
+                            >
+                              <MoreVertical className="w-4 h-4" />
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
 
-                    <div className="flex-1 min-w-0">
-                      <div
-                        className="text-[14px] font-semibold truncate hover:underline"
-                        style={{ color: '#3B82F6' }}
-                      >
-                        {displayName || 'Unknown'}
-                      </div>
-                      <div className="flex items-center gap-3 mt-0.5 text-[12px]" style={{ color: 'var(--text-tertiary)' }}>
-                        {subtitle && <span className="truncate max-w-[200px]">{subtitle}</span>}
-                        {email && <span className="flex items-center gap-1 shrink-0"><Mail className="w-3 h-3" /> {email}</span>}
-                        {phone && <span className="flex items-center gap-1 shrink-0"><Phone className="w-3 h-3" /> {phone}</span>}
-                        {location && <span className="flex items-center gap-1 shrink-0"><MapPin className="w-3 h-3" /> {location}</span>}
-                      </div>
-                    </div>
-
-                    <span className="text-[11px] font-mono shrink-0" style={{ color: 'var(--text-tertiary)' }}>
-                      {item.remote_id}
-                    </span>
-                    <ChevronRight className="w-4 h-4 shrink-0" style={{ color: 'var(--text-tertiary)' }} />
-                  </div>
-                );
-              })}
+              {/* Table footer / pagination */}
+              <div className="p-4 flex items-center justify-between" style={{ background: `${C.surfaceContainerLow}50`, borderTop: `1px solid ${C.outlineVariant}18` }}>
+                <span className="text-[10px] font-bold uppercase tracking-[0.12em]" style={{ color: C.outline }}>
+                  Showing {results.length} of {results.length} {searchType}
+                </span>
+                {duration !== null && (
+                  <span className="text-[10px] font-bold uppercase tracking-[0.12em]" style={{ color: C.outline }}>
+                    {duration}ms
+                  </span>
+                )}
+              </div>
             </div>
           )}
+
+          {/* Performance Stats Grid */}
+          <div className="grid grid-cols-4 gap-4">
+            {[
+              { label: 'Sync Latency', value: duration !== null ? `${duration}ms` : '—', icon: <Zap className="w-4 h-4" style={{ color: C.success }} /> },
+              { label: 'Queue Size', value: '0', icon: <List className="w-4 h-4" style={{ color: C.outline }} /> },
+              { label: 'Success Rate', value: error ? '0%' : (results.length > 0 ? '100%' : '99.9%'), icon: <CircleCheck className="w-4 h-4" style={{ color: C.primary }} /> },
+              { label: 'Last Update', value: duration !== null ? 'Just now' : '—', icon: <History className="w-4 h-4" style={{ color: C.outline }} /> },
+            ].map((stat) => (
+              <div key={stat.label} className="p-5 rounded-xl"
+                style={{ background: C.surfaceContainerLowest, border: `1px solid ${C.outlineVariant}18`, boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
+                <p className="text-[10px] font-bold uppercase tracking-[0.12em] mb-1" style={{ color: C.outline }}>{stat.label}</p>
+                <div className="flex items-center justify-between">
+                  <span className="text-2xl font-extrabold tracking-tight" style={{ color: C.sidebar }}>{stat.value}</span>
+                  {stat.icon}
+                </div>
+              </div>
+            ))}
+          </div>
+
+        </section>
+      </main>
+
+      {/* ═══ JSON Panel (overlay on right) ═══ */}
+      {showJsonPanel && (
+        <div className="fixed right-0 top-0 w-[380px] h-screen z-40 flex flex-col shadow-2xl"
+          style={{ background: '#1a1b2e', borderLeft: `1px solid ${C.outlineVariant}20` }}>
+          <div className="flex items-center justify-between px-5 py-4" style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+            <h3 className="text-[11px] font-bold uppercase tracking-[0.15em]" style={{ color: '#9194a4' }}>JSON Response</h3>
+            <button onClick={() => setShowJsonPanel(false)} className="w-6 h-6 rounded flex items-center justify-center hover:bg-white/5">
+              <X className="w-3.5 h-3.5" style={{ color: '#6b6985' }} />
+            </button>
+          </div>
+          <div className="flex-1 overflow-y-auto p-5">
+            {jsonResponseData ? (
+              <pre className="text-[11px] font-mono leading-relaxed whitespace-pre-wrap break-all" style={{ color: '#93c5fd' }}>
+                {JSON.stringify(jsonResponseData, null, 2)}
+              </pre>
+            ) : (
+              <div className="flex flex-col items-center justify-center h-full text-center">
+                <Code2 className="w-8 h-8 mb-3" style={{ color: '#4b5975' }} />
+                <p className="text-[12px]" style={{ color: '#4b5975' }}>Execute a search to see the JSON response</p>
+              </div>
+            )}
+          </div>
         </div>
-      </div>
+      )}
 
-      {/* ── Profile Detail Panel ── */}
+      {/* FAB */}
+      <button
+        className="fixed bottom-8 right-8 w-14 h-14 rounded-full text-white flex items-center justify-center transition-transform hover:scale-105 z-50"
+        style={{ background: C.primary, boxShadow: '0 8px 24px rgba(0,93,172,0.4)' }}
+      >
+        <Plus className="w-6 h-6" />
+      </button>
+
+      {/* ═══ Dialogs ═══ */}
       {openProfileId && (selectedAts.connectionId || selectedAts.browserConnectionId) && (
-        <ProfilePanel
-          candidateId={openProfileId}
-          connectionId={(mode === 'browser' ? selectedAts.browserConnectionId : selectedAts.connectionId) || selectedAts.connectionId || ''}
-          onClose={() => setOpenProfileId(null)}
-        />
+        <ProfilePanel candidateId={openProfileId} connectionId={activeConnId || selectedAts.connectionId || ''} onClose={() => setOpenProfileId(null)} />
       )}
-
-      {/* Cookie Import Dialog */}
       {showCookieImport && selectedAts.browserConnectionId && (
-        <CookieImportDialog
-          connectionId={selectedAts.browserConnectionId}
-          onImported={() => { setShowCookieImport(false); setError(null); }}
-          onClose={() => setShowCookieImport(false)}
-        />
+        <CookieImportDialog connectionId={selectedAts.browserConnectionId} onImported={() => { setShowCookieImport(false); setError(null); }} onClose={() => setShowCookieImport(false)} />
       )}
-
-      {/* CAPTCHA Dialog */}
       {captcha && (
-        <CaptchaDialog
-          connectionId={captcha.connectionId}
-          captchaImage={captcha.image}
-          onSolved={() => {
-            setCaptcha(null);
-            setError(null);
-          }}
-          onClose={() => setCaptcha(null)}
-        />
+        <CaptchaDialog connectionId={captcha.connectionId} captchaImage={captcha.image} onSolved={() => { setCaptcha(null); setError(null); }} onClose={() => setCaptcha(null)} />
       )}
     </div>
   );
