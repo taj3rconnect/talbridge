@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>TalBridge | One API for every ATS</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-tertiary-fixed": "#3c0800",
+              "on-secondary-container": "#253b89",
+              "tertiary": "#952200",
+              "surface-container-low": "#f2f4f6",
+              "on-primary-fixed-variant": "#0038b6",
+              "inverse-surface": "#2d3133",
+              "surface-dim": "#d8dadc",
+              "surface-tint": "#004ced",
+              "on-surface-variant": "#434656",
+              "surface-container": "#eceef0",
+              "primary-fixed-dim": "#b7c4ff",
+              "outline": "#737688",
+              "tertiary-fixed-dim": "#ffb4a1",
+              "primary": "#003ec7",
+              "tertiary-fixed": "#ffdbd2",
+              "on-primary-container": "#dfe3ff",
+              "secondary-fixed-dim": "#b7c4ff",
+              "on-tertiary-container": "#ffddd5",
+              "surface-bright": "#f7f9fb",
+              "on-secondary-fixed": "#001452",
+              "on-background": "#191c1e",
+              "secondary-fixed": "#dde1ff",
+              "inverse-on-surface": "#eff1f3",
+              "on-surface": "#191c1e",
+              "error-container": "#ffdad6",
+              "surface-container-high": "#e6e8ea",
+              "on-error": "#ffffff",
+              "on-tertiary": "#ffffff",
+              "on-error-container": "#93000a",
+              "surface": "#f7f9fb",
+              "secondary-container": "#95aafe",
+              "inverse-primary": "#b7c4ff",
+              "on-tertiary-fixed-variant": "#891e00",
+              "on-secondary": "#ffffff",
+              "background": "#f7f9fb",
+              "tertiary-container": "#bf3003",
+              "surface-container-highest": "#e0e3e5",
+              "outline-variant": "#c3c5d9",
+              "primary-container": "#0052ff",
+              "primary-fixed": "#dde1ff",
+              "on-primary-fixed": "#001452",
+              "secondary": "#4459a8",
+              "on-primary": "#ffffff",
+              "on-secondary-fixed-variant": "#2b418f",
+              "surface-container-lowest": "#ffffff",
+              "error": "#ba1a1a",
+              "surface-variant": "#e0e3e5"
+            },
+            fontFamily: {
+              "headline": ["Manrope"],
+              "body": ["Inter"],
+              "label": ["Inter"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            line-height: 1;
+            text-transform: none;
+            letter-spacing: normal;
+            word-wrap: normal;
+            white-space: nowrap;
+            direction: ltr;
+        }
+        .glass-nav {
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        body { font-family: 'Inter', sans-serif; }
+        h1, h2, h3 { font-family: 'Manrope', sans-serif; }
+    </style>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+<!-- TopNavBar Shell -->
+<nav class="fixed top-0 w-full z-50 bg-white/80 backdrop-blur-md shadow-sm">
+<div class="flex justify-between items-center px-6 py-4 max-w-7xl mx-auto">
+<div class="text-xl font-bold text-slate-900 tracking-tighter">TalBridge</div>
+<div class="hidden md:flex items-center space-gap-8 gap-8">
+<a class="text-slate-600 hover:text-slate-900 transition-colors font-bold text-sm tracking-tight" href="#features">Features</a>
+<a class="text-slate-600 hover:text-slate-900 transition-colors font-bold text-sm tracking-tight" href="/docs">API Docs</a>
+<a class="text-slate-600 hover:text-slate-900 transition-colors font-bold text-sm tracking-tight" href="#">Pricing</a>
+<a class="text-slate-600 hover:text-slate-900 transition-colors font-bold text-sm tracking-tight" href="/dashboard">Dashboard</a>
+<a class="text-slate-600 hover:text-slate-900 transition-colors font-bold text-sm tracking-tight" href="/test">Test</a>
+</div>
+<div class="flex items-center gap-3">
+<button onclick="document.documentElement.classList.toggle('dark')" class="w-9 h-9 rounded-lg flex items-center justify-center bg-slate-100 hover:bg-slate-200 transition" title="Toggle dark mode">
+<svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+</button>
+<a href="/dashboard" class="bg-primary text-on-primary px-5 py-2 rounded font-bold text-sm active:scale-95 duration-200 inline-block">Get Started</a>
+</div>
+</div>
+</nav>
+<main>
+<!-- Hero Section -->
+<section class="pt-32 pb-20 px-6 max-w-7xl mx-auto">
+<div class="flex flex-col md:flex-row items-center gap-16">
+<div class="w-full md:w-1/2">
+<span class="bg-primary-fixed text-on-primary-fixed px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest mb-6 inline-block">Infrastructure for Hiring</span>
+<h1 class="text-6xl md:text-7xl font-extrabold text-on-surface leading-[1.1] tracking-tighter mb-8">One API for every ATS</h1>
+<p class="text-lg text-on-surface-variant leading-relaxed mb-10 max-w-xl">
+                        Normalize candidates, jobs, and applications from 100+ Applicant Tracking Systems into a single, unified data model. Build your integration once, scale forever.
+                    </p>
+<div class="flex flex-wrap gap-4">
+<a href="/dashboard" class="bg-primary-container text-white px-8 py-4 rounded-lg font-bold shadow-lg hover:brightness-110 transition-all active:scale-95 inline-block">Start API Integration</a>
+<a href="/docs" class="bg-surface-container-highest text-on-surface px-8 py-4 rounded-lg font-bold hover:bg-surface-dim transition-all active:scale-95 inline-block">View Documentation</a>
+</div>
+</div>
+<div class="w-full md:w-1/2 relative">
+<div class="absolute -inset-4 bg-gradient-to-tr from-primary/10 to-transparent rounded-3xl blur-2xl -z-10"></div>
+<div class="bg-inverse-surface rounded-xl p-6 shadow-2xl overflow-hidden">
+<div class="flex gap-2 mb-4">
+<div class="w-3 h-3 rounded-full bg-error"></div>
+<div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+<div class="w-3 h-3 rounded-full bg-green-500"></div>
+</div>
+<pre class="text-sm font-mono text-inverse-on-surface"><code><span class="text-primary-fixed-dim">GET</span> /v1/candidates/normalize
+{
+  <span class="text-secondary-fixed">"provider"</span>: <span class="text-tertiary-fixed-dim">"greenhouse"</span>,
+  <span class="text-secondary-fixed">"sync_realtime"</span>: <span class="text-tertiary-fixed-dim">true</span>,
+  <span class="text-secondary-fixed">"schema"</span>: <span class="text-tertiary-fixed-dim">"talbridge_v2"</span>
+}
+
+<span class="text-slate-500">// Response: Unified JSON Schema</span></code></pre>
+</div>
+</div>
+</div>
+</section>
+<!-- Provider Grid -->
+<section class="bg-surface-container-low py-16">
+<div class="max-w-7xl mx-auto px-6">
+<p class="text-center text-label-md font-bold uppercase tracking-widest text-on-surface-variant mb-12">Trusted Integrations with Leading ATS Providers</p>
+<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-8 items-center justify-items-center opacity-70 grayscale hover:grayscale-0 transition-all duration-700">
+<span class="text-2xl font-black tracking-tighter text-on-surface">JobDiva</span>
+<span class="text-2xl font-black tracking-tighter text-on-surface">Bullhorn</span>
+<span class="text-2xl font-black tracking-tighter text-on-surface">Greenhouse</span>
+<span class="text-2xl font-black tracking-tighter text-on-surface">Lever</span>
+<span class="text-2xl font-black tracking-tighter text-on-surface">iCIMS</span>
+<span class="text-2xl font-black tracking-tighter text-on-surface">SmartRecruiters</span>
+</div>
+</div>
+</section>
+<!-- Features Bento Grid -->
+<section class="py-24 px-6 max-w-7xl mx-auto">
+<h2 class="text-4xl font-bold tracking-tight mb-16 text-center">Built for Enterprise Scalability</h2>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+<!-- Card 1 -->
+<div class="bg-surface-container-lowest p-8 rounded-xl shadow-sm border-b-4 border-primary/20 hover:border-primary transition-all duration-300">
+<div class="w-12 h-12 bg-primary-fixed rounded-lg flex items-center justify-center mb-6 text-primary">
+<span class="material-symbols-outlined" data-icon="schema" style="font-variation-settings: 'FILL' 1;">schema</span>
+</div>
+<h3 class="text-xl font-bold mb-4">Single Unified Schema</h3>
+<p class="text-on-surface-variant leading-relaxed">Map complex data structures from any provider into one consistent, well-documented JSON format.</p>
+</div>
+<!-- Card 2 -->
+<div class="bg-surface-container-lowest p-8 rounded-xl shadow-sm border-b-4 border-primary/20 hover:border-primary transition-all duration-300">
+<div class="w-12 h-12 bg-primary-fixed rounded-lg flex items-center justify-center mb-6 text-primary">
+<span class="material-symbols-outlined" data-icon="sync" style="font-variation-settings: 'FILL' 1;">sync</span>
+</div>
+<h3 class="text-xl font-bold mb-4">Real-time Synchronization</h3>
+<p class="text-on-surface-variant leading-relaxed">Webhooks and polling architecture that keep your data fresh without overwhelming the source APIs.</p>
+</div>
+<!-- Card 3 -->
+<div class="bg-surface-container-lowest p-8 rounded-xl shadow-sm border-b-4 border-primary/20 hover:border-primary transition-all duration-300">
+<div class="w-12 h-12 bg-primary-fixed rounded-lg flex items-center justify-center mb-6 text-primary">
+<span class="material-symbols-outlined" data-icon="security" style="font-variation-settings: 'FILL' 1;">security</span>
+</div>
+<h3 class="text-xl font-bold mb-4">Enterprise-Grade Reliability</h3>
+<p class="text-on-surface-variant leading-relaxed">99.99% uptime SLA with bank-level encryption and full SOC2 Type II compliance standards.</p>
+</div>
+</div>
+</section>
+<!-- How It Works Asymmetric Layout -->
+<section class="py-24 bg-surface-container-low">
+<div class="max-w-7xl mx-auto px-6">
+<div class="flex flex-col md:flex-row gap-20 items-start">
+<div class="w-full md:w-1/3 md:sticky md:top-32">
+<h2 class="text-5xl font-bold tracking-tighter leading-tight mb-6">Ship native integrations in hours, not months.</h2>
+<p class="text-on-surface-variant">We handle the edge cases, the rate limits, and the API versioning so you don't have to.</p>
+</div>
+<div class="w-full md:w-2/3 space-y-12">
+<!-- Step 1 -->
+<div class="group flex gap-8 items-start bg-surface-container-lowest p-8 rounded-xl shadow-sm transition-transform hover:-translate-y-1">
+<div class="text-6xl font-black text-primary-fixed leading-none">01</div>
+<div>
+<h3 class="text-2xl font-bold mb-3">Connect</h3>
+<p class="text-on-surface-variant leading-relaxed">Authenticate with any ATS using our OAuth flow or API keys. We manage the secure storage of credentials.</p>
+</div>
+</div>
+<!-- Step 2 -->
+<div class="group flex gap-8 items-start bg-surface-container-lowest p-8 rounded-xl shadow-sm transition-transform hover:-translate-y-1">
+<div class="text-6xl font-black text-primary-fixed leading-none">02</div>
+<div>
+<h3 class="text-2xl font-bold mb-3">Normalize</h3>
+<p class="text-on-surface-variant leading-relaxed">Data is instantly translated into the TalBridge standard. No more custom parsers for every new customer.</p>
+</div>
+</div>
+<!-- Step 3 -->
+<div class="group flex gap-8 items-start bg-surface-container-lowest p-8 rounded-xl shadow-sm transition-transform hover:-translate-y-1">
+<div class="text-6xl font-black text-primary-fixed leading-none">03</div>
+<div>
+<h3 class="text-2xl font-bold mb-3">Ship</h3>
+<p class="text-on-surface-variant leading-relaxed">Consume the clean data via our API or sync it directly to your database with our pre-built connectors.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Dark CTA Section -->
+<section class="max-w-7xl mx-auto px-6 py-24">
+<div class="bg-inverse-surface rounded-3xl p-12 md:p-20 text-center relative overflow-hidden">
+<div class="absolute top-0 right-0 w-64 h-64 bg-primary rounded-full blur-[120px] opacity-20 -mr-32 -mt-32"></div>
+<div class="relative z-10">
+<h2 class="text-4xl md:text-5xl font-bold text-inverse-on-surface mb-8">Ready to ship faster?</h2>
+<p class="text-slate-400 text-lg mb-10 max-w-2xl mx-auto">Join hundreds of high-growth companies using TalBridge to power their hiring infrastructure.</p>
+<div class="flex flex-col sm:flex-row gap-4 justify-center">
+<a href="/dashboard" class="bg-primary text-white px-10 py-4 rounded-lg font-bold text-lg hover:scale-105 transition-all inline-block">Get Started Free</a>
+<a href="/test" class="bg-transparent border border-outline text-inverse-on-surface px-10 py-4 rounded-lg font-bold text-lg hover:bg-slate-800 transition-all inline-block">ATS Test</a>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer Shell -->
+<footer class="w-full py-12 px-6 border-t border-slate-200 bg-slate-50">
+<div class="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-7xl mx-auto">
+<div>
+<div class="text-lg font-bold text-slate-900 mb-4">TalBridge</div>
+<p class="text-sm text-slate-500 font-manrope">Architectural Precision in API Integration.</p>
+</div>
+<div class="flex flex-col gap-4">
+<div class="font-bold text-sm text-slate-900">Product</div>
+<a class="text-slate-500 hover:text-blue-600 transition-colors text-sm" href="#">Features</a>
+<a class="text-slate-500 hover:text-blue-600 transition-colors text-sm" href="#">Pricing</a>
+<a class="text-slate-500 hover:text-blue-600 transition-colors text-sm" href="#">Status</a>
+</div>
+<div class="flex flex-col gap-4">
+<div class="font-bold text-sm text-slate-900">Resources</div>
+<a class="text-slate-500 hover:text-blue-600 transition-colors text-sm" href="#">API Docs</a>
+<a class="text-slate-500 hover:text-blue-600 transition-colors text-sm" href="#">Company</a>
+</div>
+<div class="flex flex-col gap-4">
+<div class="font-bold text-sm text-slate-900">Legal</div>
+<a class="text-slate-500 hover:text-blue-600 transition-colors text-sm" href="#">Privacy</a>
+<a class="text-slate-500 hover:text-blue-600 transition-colors text-sm" href="#">Terms</a>
+</div>
+</div>
+<div class="max-w-7xl mx-auto mt-12 pt-8 border-t border-slate-200">
+<p class="text-slate-500 text-sm font-manrope">© 2024 TalBridge. Architectural Precision in API Integration.</p>
+</div>
+</footer>
+</body></html>

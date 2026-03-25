@@ -11,3 +11,4 @@ redisdata/
 screenshots/
 *.pem
 *.key
+.gstack/

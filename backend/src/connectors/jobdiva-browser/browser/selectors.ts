@@ -1,0 +1,112 @@
+export const SELECTORS = {
+  login: {
+    username: '#login, input[name="login"], #username, input[name="username"]',
+    password: '#pass, input[name="pass"], #password, input[name="password"]',
+    submit: '#login_btn, .btn_login, button[type="submit"], input[type="submit"]',
+    dashboard: 'frame, iframe, #header, .main-nav, .dashboard, #mainContent, .home-container, .nav-tabs, #topMenu, .topMenuBar',
+    errorMessage: '.error-message, .alert-danger, .login-error, .errMsg',
+  },
+
+  candidateList: {
+    url: '/candidates',
+    navTab: '.nav-people, a[href*="candidates"], .tab-people',
+    searchBox: '#candidateSearch, .search-input, input[placeholder*="Search"]',
+    table: '.candidate-table, .data-table, table.results',
+    rows: 'tbody tr, .candidate-row',
+    nextPage: '.pagination .next, .pager-next, button[aria-label="Next"]',
+    fields: {
+      name: 'td:nth-child(1) a, .candidate-name',
+      email: 'td:nth-child(2), .candidate-email',
+      phone: 'td:nth-child(3), .candidate-phone',
+      title: 'td:nth-child(4), .candidate-title',
+      status: '.status-badge, .candidate-status',
+      link: 'td:nth-child(1) a',
+    },
+  },
+
+  candidateDetail: {
+    firstName: '#firstName, [data-field="FIRSTNAME"], .field-firstname input',
+    lastName: '#lastName, [data-field="LASTNAME"], .field-lastname input',
+    email: '#email, [data-field="EMAIL"], .field-email input',
+    homePhone: '#homePhone, [data-field="HOMEPHONE"]',
+    cellPhone: '#cellPhone, [data-field="CELLPHONE"]',
+    workPhone: '#workPhone, [data-field="WORKPHONE"]',
+    title: '#title, [data-field="TITLE"]',
+    company: '#company, [data-field="COMPANYNAME"]',
+    skills: '#skills, [data-field="SKILLS"], .skills-area',
+    city: '#city, [data-field="CITY"]',
+    state: '#state, [data-field="STATE"]',
+    country: '#country, [data-field="COUNTRY"]',
+    zip: '#zip, [data-field="ZIPCODE"]',
+    status: '.candidate-status, [data-field="STATUS"]',
+    resumeLink: 'a.download-resume, .resume-link, [data-action="download"]',
+  },
+
+  jobList: {
+    url: '/jobs',
+    navTab: '.nav-jobs, a[href*="jobs"], .tab-jobs',
+    searchBox: '#jobSearch, .job-search-input',
+    table: '.job-table, .data-table',
+    rows: 'tbody tr, .job-row',
+    nextPage: '.pagination .next',
+    fields: {
+      title: 'td:nth-child(1) a, .job-title',
+      jobId: 'td:nth-child(2), .job-id',
+      company: 'td:nth-child(3), .job-company',
+      status: 'td:nth-child(4), .job-status',
+      location: 'td:nth-child(5), .job-location',
+      link: 'td:nth-child(1) a',
+    },
+  },
+
+  jobDetail: {
+    title: '#jobTitle, [data-field="JOBTITLE"]',
+    jobId: '#jobId, [data-field="JOBID"]',
+    description: '#description, [data-field="JOBDESCRIPTION"], .job-description',
+    status: '.job-status, [data-field="JOBSTATUS"]',
+    type: '#positionType, [data-field="POSITIONTYPE"]',
+    city: '#jobCity, [data-field="CITY"]',
+    state: '#jobState, [data-field="STATE"]',
+    company: '#company, [data-field="COMPANYNAME"]',
+    payRate: '#payRate, [data-field="PAYRATE"]',
+    skills: '#skills, [data-field="SKILLS"]',
+  },
+
+  companyList: {
+    url: '/companies',
+    searchBox: '#companySearch, .company-search-input',
+    table: '.company-table, .data-table',
+    rows: 'tbody tr',
+    fields: {
+      name: 'td:nth-child(1) a, .company-name',
+      phone: 'td:nth-child(2), .company-phone',
+      city: 'td:nth-child(3), .company-city',
+      link: 'td:nth-child(1) a',
+    },
+  },
+
+  userList: {
+    url: '/admin/users',
+    table: '.user-table, .data-table',
+    rows: 'tbody tr',
+    fields: {
+      name: 'td:nth-child(1), .user-name',
+      email: 'td:nth-child(2), .user-email',
+      role: 'td:nth-child(3), .user-role',
+      status: 'td:nth-child(4), .user-status',
+    },
+  },
+
+  activities: {
+    notesTab: '#notes-tab, .tab-notes, [data-tab="notes"]',
+    notesList: '.notes-list, .activity-log',
+    noteItem: '.note-item, .activity-entry',
+    noteBody: '.note-body, .note-text',
+    noteAuthor: '.note-author, .note-user',
+    noteDate: '.note-date, .note-timestamp',
+    addNoteButton: 'button.add-note, .btn-add-note, [data-action="addNote"]',
+    noteSubject: '#noteSubject, input[name="subject"]',
+    noteTextArea: '#noteBody, textarea[name="note"], .note-textarea',
+    saveButton: 'button.save, .btn-save, [data-action="save"]',
+  },
+} as const;

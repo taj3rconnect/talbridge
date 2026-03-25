@@ -1,0 +1,78 @@
+services:
+  # ─── Frontend (React + Vite) ──────────────────────────────
+  frontend:
+    build: ./frontend
+    ports:
+      - "3016:3016"
+    depends_on:
+      - backend
+    networks:
+      - talbridge
+    restart: unless-stopped
+
+  # ─── Backend (Fastify API) ────────────────────────────────
+  backend:
+    build: ./backend
+    ports:
+      - "8016:8016"
+    environment:
+      PORT: 8016
+      HOST: 0.0.0.0
+      NODE_ENV: development
+      DATABASE_URL: postgres://talbridge:talbridge@db:5432/talbridge
+      REDIS_URL: redis://redis:6379
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:-talbridge-dev-encryption-key-32b!}
+      CORS_ORIGIN: http://localhost:3016,https://talbridge.aptask.com
+      BROWSER_HEADLESS: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - talbridge
+    restart: unless-stopped
+
+  # ─── PostgreSQL ───────────────────────────────────────────
+  db:
+    image: postgres:16-alpine
+    ports:
+      - "5439:5432"
+    environment:
+      POSTGRES_DB: talbridge
+      POSTGRES_USER: talbridge
+      POSTGRES_PASSWORD: talbridge
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U talbridge"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - talbridge
+    restart: unless-stopped
+
+  # ─── Redis ────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6387:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - talbridge
+    restart: unless-stopped
+
+networks:
+  talbridge:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.200.0.0/20
+
+volumes:
+  pgdata:
